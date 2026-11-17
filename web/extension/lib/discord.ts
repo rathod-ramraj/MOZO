@@ -30,7 +30,7 @@ declare const __DISCORD_PRESENCE__: boolean;
 export const APPLICATION_ID = '1543679166967193620';
 const GATEWAY = 'wss://gateway.discord.gg/?v=9&encoding=json';
 const API = 'https://discord.com/api/v9';
-const PROJECT_URL = 'https://github.com/kushagrasinghx/MUZO';
+const PROJECT_URL = 'https://github.com/rathod-ramraj/spotifyy';
 const DEFAULT_BUTTON_1 = 'Listen on YouTube Music';
 const DEFAULT_BUTTON_2 = 'Visit MUZO';
 const APP_NAME = 'MUZO';
@@ -170,7 +170,7 @@ export class Gateway {
     private readonly onStatus: (status: DiscordState['gateway'], problem?: string) => void,
     /** Discord's own gateway; a test points this at a local one. */
     private readonly url = GATEWAY,
-  ) {}
+  ) { }
 
   connect(): void {
     if (this.closed || this.looping) return;

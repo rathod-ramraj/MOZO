@@ -1797,11 +1797,11 @@ fun SettingsScreen(
                         textDecoration = TextDecoration.Underline,
                     ),
                 )
-                withLink(LinkAnnotation.Url("https://github.com/kushagrasinghx/MUZO", linkStyles)) {
+                withLink(LinkAnnotation.Url("https://github.com/rathod-ramraj/spotifyy", linkStyles)) {
                     append("GitHub")
                 }
                 append("  ")
-                withLink(LinkAnnotation.Url("https://github.com/kushagrasinghx", linkStyles)) {
+                withLink(LinkAnnotation.Url("https://github.com/rathod-ramraj", linkStyles)) {
                     append("Developer")
                 }
                 append("  ")
