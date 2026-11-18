@@ -55,6 +55,88 @@ You can also download tagged releases directly from:
 
 ---
 
+## 🔍 How Playback Works (Architecture & Pipeline)
+
+Across all platforms, audio streams directly from YouTube Music's media servers (`googlevideo.com`), but each platform uses its own specialized audio engine:
+
+### 🌐 1. Web Player Architecture
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor User
+    participant Web as Web App (React)
+    participant Ext as Chrome Extension
+    participant YT as YouTube (googlevideo.com)
+    participant Shaka as Shaka Player (MSE)
+    participant AudioCtx as Web Audio API
+
+    User->>Web: Clicks "Play"
+    Web->>YT: Calls InnerTube API (youtubei.js)
+    YT-->>Web: Returns encrypted stream URL
+    Web->>Web: Deciphers cipher signature & 'n' parameter
+    Web->>Shaka: Sends final direct audio URL
+    Shaka->>Ext: Requests byte ranges (bytes=0-1048576)
+    Ext->>YT: Injects Origin/Referer & rewrites CORS headers
+    YT-->>Ext: Returns raw Opus audio chunks
+    Ext-->>Shaka: Forwards audio chunks to browser
+    Shaka->>AudioCtx: Feeds SourceBuffer into <audio> element
+    AudioCtx->>User: Equalizer, Crossfade & Speakers
+```
+
+1. **Stream Resolution & Decryption (`youtubei.js`):** Queries YouTube's internal InnerTube API and deciphers the `s` (cipher signature) and `n` (speed throttling) parameters in memory, unlocking unthrottled Opus 160 kbps streams (itag 251).
+2. **CORS & Header Bypass (`declarativeNetRequest`):** Because browsers enforce Same-Origin Policy (CORS) on `googlevideo.com`, the companion browser extension intercepts requests to inject `Origin: https://www.youtube.com`, `Referer`, and `Access-Control-Allow-Origin: *`.
+3. **Media Buffering (`Shaka Player` + MSE):** Feeds the decrypted URL into Google's Shaka Player, which makes byte-range requests (`bytes=0-1048576`) via MediaSource Extensions (MSE) directly into the browser's HTML5 `<audio>` element.
+4. **Audio Processing (`Web Audio API`):** Audio flows through an `AudioContext` graph for real-time equalizer filters, true crossfade transitions (0–12s), and WebAssembly tempo stretching (`signalsmith-stretch`).
+
+---
+
+### 📱 2. Android APK Architecture
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor User
+    participant App as Android App (Compose)
+    participant Downloader as ChunkedDataSource
+    participant YT as YouTube (googlevideo.com)
+    participant Exo as ExoPlayer + FFmpeg (C++)
+    participant Oboe as Google Oboe / AudioTrack
+    participant OS as Android Background Service
+
+    User->>App: Clicks "Play"
+    App->>YT: Native HTTPS request (no CORS restrictions)
+    YT-->>App: Stream URL + audio metadata
+    App->>Downloader: Requests audio in 1MB chunks
+    Downloader->>YT: Byte-range requests (bypasses speed throttling)
+    YT-->>Downloader: Streams raw Opus/FLAC audio
+    Downloader->>App: Stores in local LRU disk cache (Offline)
+    App->>Exo: Passes audio stream to ExoPlayer & FFmpeg JNI
+    Exo->>Oboe: Decodes raw PCM audio
+    Oboe->>OS: Android Foreground MediaSession Service
+    OS->>User: Phone Speakers / Bluetooth / Lock Screen
+```
+
+1. **Direct Native Requests:** Native Android apps are not bound by browser CORS policies, allowing the app to communicate directly with YouTube's mobile InnerTube endpoints without any extensions or proxies.
+2. **High-Speed Chunking & Caching (`ChunkedDataSource`):** YouTube paces continuous streaming down to 1x playback speed. The app overcomes this by requesting parallel 1 MB byte ranges, downloading the full track in seconds and saving it to an LRU disk cache (`AudioCache`) for offline playback.
+3. **Audio Decoding (`Media3 ExoPlayer` + `FFmpeg JNI`):** Standard Opus/AAC tracks are decoded using hardware `MediaCodec` for minimal battery usage. Lossless FLAC/ALAC tracks are decoded using custom precompiled C++ FFmpeg native libraries (`libffmpegJNI.so`) bundled inside the APK.
+4. **Native Output & Foreground Service (`Google Oboe`):** Runs inside a high-priority Android **Foreground MediaSession Service** so playback never stops when the screen is locked. Uses **Google Oboe** for low-latency audio routing, and supports bit-perfect USB exclusive output for external USB DACs.
+
+---
+
+### 📊 Web vs Android Comparison
+
+| Feature | 🌐 Web Player | 📱 Android APK |
+| :--- | :--- | :--- |
+| **Network Engine** | Browser `fetch` + Extension (CORS bypass) | Native `OkHttp` (Direct native calls) |
+| **Streaming Player** | Google Shaka Player (MSE) | Android Media3 (ExoPlayer) |
+| **Audio Decoders** | Browser Web Audio decoders | Hardware MediaCodec + Embedded C++ FFmpeg |
+| **Audio Pipeline** | Web Audio API (`AudioContext`) | Google Oboe (C++) + Android AudioTrack |
+| **Background Play** | Active browser tab | Foreground MediaSession Service (Screen-off playback) |
+| **Offline Cache** | Browser IndexedDB | Local Encrypted Disk Cache |
+
+---
+
 ## 🛠️ Building From Source
 
 ### Android App
