@@ -2,7 +2,7 @@
 export const PRODUCTION_ORIGIN = 'https://MUZO.in';
 
 /** The same site at its Cloudflare Pages address (the production branch's deploy). */
-const PAGES_ORIGIN = 'https://MUZO-8bw.pages.dev';
+const PAGES_ORIGIN = 'https://muzoo.pages.dev';
 
 /** The Vite dev server (web/app/vite.config.ts pins the port). */
 const DEV_ORIGIN = 'http://localhost:5173';
