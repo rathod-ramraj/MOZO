@@ -1,0 +1,137 @@
+name: Android Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: 'Release Tag (leave empty to use ref)'
+        required: false
+        default: ''
+
+concurrency:
+  group: release-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-release:
+    name: Build & Publish Release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: gradle
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Setup Build Configuration & Secrets
+        run: |
+          echo "LASTFM_API_KEY=${{ secrets.LASTFM_API_KEY }}" > local.properties
+          echo "LASTFM_SECRET=${{ secrets.LASTFM_SECRET }}" >> local.properties
+          echo "LISTEN_TOGETHER_SERVER=${{ secrets.LISTEN_TOGETHER_SERVER }}" >> local.properties
+
+          if [ -n "${{ secrets.KEYSTORE_BASE64 }}" ]; then
+            echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > MUZO-release.jks
+            {
+              echo "storeFile=MUZO-release.jks"
+              echo "storePassword=${{ secrets.KEYSTORE_PASSWORD }}"
+              echo "keyAlias=${{ secrets.KEY_ALIAS }}"
+              echo "keyPassword=${{ secrets.KEY_PASSWORD }}"
+            } > keystore.properties
+          fi
+
+      - name: Grant Execute Permission to Gradle
+        run: chmod +x gradlew
+
+      - name: Build All Release APKs
+        run: ./gradlew assembleProdRelease
+
+      - name: Collect and Verify Release Assets
+        run: |
+          TAG_NAME="${{ github.ref_name }}"
+          if [ -n "${{ github.event.inputs.tag_name }}" ]; then
+            TAG_NAME="${{ github.event.inputs.tag_name }}"
+          fi
+          VERSION="${TAG_NAME#v}"
+          echo "Target version: $VERSION (tag: $TAG_NAME)"
+
+          mkdir -p release-dist
+
+          # 1. Verify and collect phone APK variants (universal, arm64-v8a, armeabi-v7a, x86_64)
+          PHONE_DIR="app/build/outputs/apk/prod/release"
+          REQUIRED_VARIANTS=("universal" "arm64-v8a" "armeabi-v7a" "x86_64")
+
+          for abi in "${REQUIRED_VARIANTS[@]}"; do
+            apk_file="$PHONE_DIR/app-prod-${abi}-release.apk"
+            if [ ! -f "$apk_file" ]; then
+              echo "ERROR: Required APK variant missing: $apk_file" >&2
+              exit 1
+            fi
+            cp "$apk_file" release-dist/
+            if [ "$abi" = "universal" ]; then
+              cp "$apk_file" "release-dist/MOZO-${VERSION}.apk"
+            else
+              cp "$apk_file" "release-dist/MOZO-${VERSION}_${abi}.apk"
+            fi
+          done
+
+          # 2. Collect Wear OS APK if built
+          WEAR_APK="wearos/build/outputs/apk/prod/release/MUZOWear-prod-release.apk"
+          if [ -f "$WEAR_APK" ]; then
+            cp "$WEAR_APK" release-dist/
+            cp "$WEAR_APK" "release-dist/MOZO-WearOS-${VERSION}.apk"
+          else
+            echo "WARNING: Wear OS APK not found at $WEAR_APK, skipping Wear OS upload"
+          fi
+
+          # 3. Collect ONNX models (beat tracker and vocal separation)
+          ONNX_DIR="app/src/main/assets"
+          if [ -f "$ONNX_DIR/beat_this_final0_q8.onnx" ] && [ -f "$ONNX_DIR/vocals_umxhq_int8.onnx" ]; then
+            echo "Packaging ONNX models..."
+            (cd "$ONNX_DIR" && zip -r "$GITHUB_WORKSPACE/release-dist/onnx-models-${VERSION}.zip" beat_this_final0_q8.onnx vocals_umxhq_int8.onnx)
+          else
+            echo "ERROR: Required ONNX models missing in $ONNX_DIR" >&2
+            exit 1
+          fi
+
+          # 4. Generate SHA256 Checksums for integrity verification
+          cd release-dist
+          sha256sum * > SHA256SUMS.txt
+          echo "Release assets prepared:"
+          ls -lh
+
+      - name: Upload Build Artifacts to Actions
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: MOZO-release-assets
+          path: |
+            release-dist/*
+            app/build/reports/
+          if-no-files-found: ignore
+
+      - name: Publish to GitHub Releases
+        uses: softprops/action-gh-release@v2
+        if: success() && (startsWith(github.ref, 'refs/tags/v') || github.event.inputs.tag_name != '')
+        with:
+          tag_name: ${{ github.event.inputs.tag_name || github.ref_name }}
+          name: MOZO ${{ github.event.inputs.tag_name || github.ref_name }}
+          files: release-dist/*
+          generate_release_notes: true
+          draft: false
+          prerelease: ${{ contains(github.ref_name, '-beta') || contains(github.ref_name, '-alpha') }}
+          fail_on_unmatched_files: true

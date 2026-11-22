@@ -5,28 +5,32 @@
 [![Android Release APK](https://github.com/rathod-ramraj/MOZO/actions/workflows/android.yml/badge.svg)](https://github.com/rathod-ramraj/MOZO/actions/workflows/android.yml)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://github.com/rathod-ramraj/MOZO/blob/main/LICENSE)
 [![GitHub Releases](https://img.shields.io/github/v/release/rathod-ramraj/MOZO?style=flat&color=success)](https://github.com/rathod-ramraj/MOZO/releases)
+[![GitHub Downloads](https://img.shields.io/github/downloads/rathod-ramraj/MOZO/total.svg?style=flat&color=success&label=Downloads)](https://github.com/rathod-ramraj/MOZO/releases)
 
 ---
 
 ## 📥 Download the App
 
-### Option 1: Direct APK Download (Latest Builds)
-Every update pushed to this repository automatically builds ready-to-install Android APKs via GitHub Actions:
+[![Download APK](https://img.shields.io/badge/Download_APK-ARM64_(Recommended)-brightgreen?style=for-the-badge&logo=android&logoColor=white)](https://github.com/rathod-ramraj/MOZO/releases/latest/download/app-prod-arm64-v8a-release.apk)
+[![Download Universal APK](https://img.shields.io/badge/Download_APK-Universal-blue?style=for-the-badge&logo=android&logoColor=white)](https://github.com/rathod-ramraj/MOZO/releases/latest/download/app-prod-universal-release.apk)
+[![Total Downloads](https://img.shields.io/github/downloads/rathod-ramraj/MOZO/total.svg?style=for-the-badge&logo=github&color=3DDC84&label=Downloads)](https://github.com/rathod-ramraj/MOZO/releases)
 
-1. Go to **[GitHub Actions — Android Release APK](https://github.com/rathod-ramraj/MOZO/actions/workflows/android.yml)**.
-2. Click the latest workflow run with a green checkmark (`✓`).
-3. Scroll down to the **Artifacts** section at the bottom.
-4. Click **`MUZO-prod-release-signed`** to download the `.zip` archive.
-5. Extract the zip file and tap the `.apk` on your phone to install:
-   * **`app-prod-arm64-v8a-...apk`**: Optimized for modern Android smartphones (recommended).
-   * **`app-prod-universal-...apk`**: Universal build that works on all Android devices.
+### Direct APK Downloads (Latest Release)
+
+| File | Target Device | Direct Download |
+| :--- | :--- | :--- |
+| **`app-prod-arm64-v8a-release.apk`** | Modern Android smartphones (Recommended) | [📥 Download](https://github.com/rathod-ramraj/MOZO/releases/latest/download/app-prod-arm64-v8a-release.apk) |
+| **`app-prod-universal-release.apk`** | All Android phones & tablets | [📥 Download](https://github.com/rathod-ramraj/MOZO/releases/latest/download/app-prod-universal-release.apk) |
+| **`MUZOWear-prod-release.apk`** | Wear OS smartwatches | [📥 Download](https://github.com/rathod-ramraj/MOZO/releases/latest/download/MUZOWear-prod-release.apk) |
+
+> 💡 *Every download from the links above automatically increments the **Downloads** counter badge.*
 
 > **Installation Note:** Because the APK is installed outside the Play Store, tap **"Settings" → "Allow from this source"** (or **"More details" → "Install anyway"**) if prompted by Android.
 
 ---
 
-### Option 2: GitHub Releases
-You can also download tagged releases directly from:
+### Alternative: GitHub Releases Page
+You can also view all releases, changelogs, and older versions directly from the:
 👉 **[Releases Page](https://github.com/rathod-ramraj/MOZO/releases)**
 
 ---
