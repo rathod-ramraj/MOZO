@@ -20,7 +20,7 @@ object JamInviteLink {
 
     private const val EXTRA_CONSUMED = "MUZO.jamInviteConsumed"
     private const val HOST = "muzoo.pages.dev"
-    private const val CUSTOM_SCHEME = "MUZO"
+    private const val CUSTOM_SCHEME = "muzo"
     private const val CUSTOM_HOST = "party"
 
     private val _pending = MutableStateFlow<ParsedJamInvite?>(null)
@@ -60,7 +60,7 @@ object JamInviteLink {
         val server = extractQueryParam(query, "server")?.let { sanitizeServerUrl(it) }
 
         // 1. Custom scheme: MUZO://party/<CODE> or MUZO://party?code=<CODE>
-        if (scheme == CUSTOM_SCHEME && host == CUSTOM_HOST) {
+        if (scheme.equals(CUSTOM_SCHEME, ignoreCase = true) && host.equals(CUSTOM_HOST, ignoreCase = true)) {
             val pathPart = uri.path.orEmpty().trim('/').takeIf { it.isNotBlank() }
             val candidate = pathPart ?: extractQueryParam(query, "code") ?: return null
             val code = cleanCode(candidate) ?: return null
