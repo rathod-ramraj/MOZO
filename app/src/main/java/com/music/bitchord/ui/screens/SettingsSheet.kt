@@ -1805,11 +1805,11 @@ fun SettingsScreen(
                     append("Developer")
                 }
                 append("  ")
-                withLink(LinkAnnotation.Url("https://discord.gg/pDdKfrdHY6", linkStyles)) {
+                withLink(LinkAnnotation.Url("https://discord.gg/Tj4tmPfbb", linkStyles)) {
                     append("Discord")
                 }
                 append("  ")
-                withLink(LinkAnnotation.Url("https://MUZO.kushagrasingh.in/", linkStyles)) {
+                withLink(LinkAnnotation.Url("https://muzoo.pages.dev/", linkStyles)) {
                     append("Website")
                 }
                 append("\n~YouTube Music & Listen Together Backend")

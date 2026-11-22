@@ -16,10 +16,10 @@ data class ParsedJamInvite(
 /** Relays a MUZO web or scheme invite from [com.music.MUZO.MainActivity] to Compose. */
 object JamInviteLink {
 
-    const val ORIGIN = "https://MUZO.kushagrasingh.in"
+    const val ORIGIN = "https://muzoo.pages.dev"
 
     private const val EXTRA_CONSUMED = "MUZO.jamInviteConsumed"
-    private const val HOST = "MUZO.kushagrasingh.in"
+    private const val HOST = "muzoo.pages.dev"
     private const val CUSTOM_SCHEME = "MUZO"
     private const val CUSTOM_HOST = "party"
 
@@ -50,7 +50,7 @@ object JamInviteLink {
     /**
      * Parses an incoming invite:
      * 1. MUZO://party/<CODE>?server=<SERVER>
-     * 2. https://MUZO.kushagrasingh.in/invite/<CODE>?server=<SERVER>
+     * 2. https://muzoo.pages.dev/invite/<CODE>?server=<SERVER>
      */
     fun parseInvite(value: String?): ParsedJamInvite? {
         val uri = runCatching { URI(value ?: return null) }.getOrNull() ?: return null
@@ -67,7 +67,7 @@ object JamInviteLink {
             return ParsedJamInvite(code = code, serverUrl = server)
         }
 
-        // 2. Official web domain: https://MUZO.kushagrasingh.in/invite/<CODE>
+        // 2. Official web domain: https://muzoo.pages.dev/invite/<CODE>
         if (scheme == "https" && host == HOST) {
             val match = INVITE_PATH.matchEntire(uri.path.orEmpty()) ?: return null
             val code = match.groupValues[1].uppercase()

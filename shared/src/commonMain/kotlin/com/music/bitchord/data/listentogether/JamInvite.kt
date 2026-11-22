@@ -9,7 +9,7 @@ package com.music.MUZO.data.listentogether
  */
 object JamInvite {
 
-    const val ORIGIN = "https://MUZO.kushagrasingh.in"
+    const val ORIGIN = "https://muzoo.pages.dev"
 
     /** How many characters a party code carries. */
     const val CODE_LENGTH = 6

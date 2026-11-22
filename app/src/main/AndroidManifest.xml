@@ -225,7 +225,7 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data
                     android:scheme="https"
-                    android:host="MUZO.kushagrasingh.in"
+                    android:host="muzoo.pages.dev"
                     android:pathPattern="/invite/......" />
             </intent-filter>
 

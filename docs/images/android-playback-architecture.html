@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>MUZO — Android Playback Architecture</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #0d0f14;
+    color: #e2e8f0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    padding: 40px;
+    width: 1400px;
+  }
+  .card {
+    background: #151821;
+    border: 1px solid #232736;
+    border-radius: 16px;
+    padding: 36px 40px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+  }
+  .header {
+    margin-bottom: 32px;
+    border-bottom: 1px solid #232736;
+    padding-bottom: 20px;
+  }
+  .badge {
+    display: inline-block;
+    background: #065f46;
+    color: #34d399;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 4px 10px;
+    border-radius: 6px;
+    margin-bottom: 10px;
+  }
+  h1 {
+    font-size: 28px;
+    font-weight: 700;
+    color: #ffffff;
+    margin-bottom: 6px;
+  }
+  p.desc {
+    color: #94a3b8;
+    font-size: 15px;
+  }
+
+  /* Participants Header */
+  .participants {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 16px;
+    margin-bottom: 36px;
+  }
+  .participant {
+    background: #1e2330;
+    border: 1px solid #2d3446;
+    border-radius: 12px;
+    padding: 14px 12px;
+    text-align: center;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  }
+  .p-icon { font-size: 22px; margin-bottom: 6px; }
+  .p-name { font-weight: 600; font-size: 14px; color: #f1f5f9; }
+  .p-sub { font-size: 11px; color: #94a3b8; margin-top: 2px; }
+
+  /* Sequence Steps */
+  .steps-container {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .step-row {
+    display: grid;
+    grid-template-columns: 80px 1fr 280px;
+    align-items: center;
+    background: #181d2a;
+    border: 1px solid #252c3d;
+    border-radius: 10px;
+    padding: 14px 20px;
+    gap: 20px;
+  }
+  .step-num {
+    background: #10b981;
+    color: #fff;
+    font-weight: 700;
+    font-size: 13px;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .step-flow {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    color: #e2e8f0;
+    font-weight: 500;
+  }
+  .node {
+    background: #242c3f;
+    border: 1px solid #3b455d;
+    padding: 4px 10px;
+    border-radius: 6px;
+    color: #cbd5e1;
+    font-size: 13px;
+  }
+  .arrow { color: #34d399; font-weight: bold; }
+  .step-desc {
+    color: #94a3b8;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .highlight {
+    color: #34d399;
+    font-weight: 600;
+  }
+
+  .footer-legend {
+    margin-top: 28px;
+    padding-top: 18px;
+    border-top: 1px solid #232736;
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: #64748b;
+  }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div class="header">
+    <div class="badge">Architecture Diagram · Part 2</div>
+    <h1>📱 MUZO Android APK — Audio Streaming Pipeline</h1>
+    <p class="desc">How YouTube Music audio is fetched natively, unthrottled in 1MB chunks, decoded via FFmpeg/Media3, and routed to Oboe C++.</p>
+  </div>
+
+  <div class="participants">
+    <div class="participant">
+      <div class="p-icon">📱</div>
+      <div class="p-name">Android App</div>
+      <div class="p-sub">Jetpack Compose UI</div>
+    </div>
+    <div class="participant">
+      <div class="p-icon">⚡</div>
+      <div class="p-name">ChunkedDataSource</div>
+      <div class="p-sub">Parallel 1MB HTTP Ranges</div>
+    </div>
+    <div class="participant">
+      <div class="p-icon">💾</div>
+      <div class="p-name">AudioCache</div>
+      <div class="p-sub">Local LRU Disk Storage</div>
+    </div>
+    <div class="participant">
+      <div class="p-icon">🎧</div>
+      <div class="p-name">Media3 ExoPlayer</div>
+      <div class="p-sub">Hardware MediaCodec</div>
+    </div>
+    <div class="participant">
+      <div class="p-icon">⚙️</div>
+      <div class="p-name">FFmpeg JNI (C++)</div>
+      <div class="p-sub">Lossless FLAC/ALAC</div>
+    </div>
+    <div class="participant">
+      <div class="p-icon">🎛️</div>
+      <div class="p-name">Google Oboe</div>
+      <div class="p-sub">Low-Latency PCM Driver</div>
+    </div>
+  </div>
+
+  <div class="steps-container">
+    <div class="step-row">
+      <div class="step-num">01</div>
+      <div class="step-flow">
+        <span class="node">User</span>
+        <span class="arrow">───▶</span>
+        <span class="node">Android App</span>
+      </div>
+      <div class="step-desc">User taps track in app, widget, Android Auto, or Wear OS watch remote.</div>
+    </div>
+
+    <div class="step-row">
+      <div class="step-num">02</div>
+      <div class="step-flow">
+        <span class="node">Android App</span>
+        <span class="arrow">───▶</span>
+        <span class="node">YouTube InnerTube</span>
+      </div>
+      <div class="step-desc">Native HTTPS request via <span class="highlight">OkHttp</span> (no CORS, no extension needed on Android).</div>
+    </div>
+
+    <div class="step-row">
+      <div class="step-num">03</div>
+      <div class="step-flow">
+        <span class="node">YouTube InnerTube</span>
+        <span class="arrow">───▶</span>
+        <span class="node">ChunkedDataSource</span>
+      </div>
+      <div class="step-desc">Returns unthrottled streaming URL. Paced YouTube throttling is bypassed via <span class="highlight">parallel 1MB byte-ranges</span>.</div>
+    </div>
+
+    <div class="step-row">
+      <div class="step-num">04</div>
+      <div class="step-flow">
+        <span class="node">Downloader</span>
+        <span class="arrow">───▶</span>
+        <span class="node">AudioCache (Disk)</span>
+      </div>
+      <div class="step-desc">Chunks are cached on phone storage (<span class="highlight">AudioCache.kt</span>) for instant repeat plays & offline mode.</div>
+    </div>
+
+    <div class="step-row">
+      <div class="step-num">05</div>
+      <div class="step-flow">
+        <span class="node">Audio Stream</span>
+        <span class="arrow">───▶</span>
+        <span class="node">Media3 ExoPlayer</span>
+      </div>
+      <div class="step-desc">Feeds byte stream into Android Media3 (ExoPlayer) pipeline for buffering and gapless sync.</div>
+    </div>
+
+    <div class="step-row">
+      <div class="step-num">06</div>
+      <div class="step-flow">
+        <span class="node">ExoPlayer</span>
+        <span class="arrow">───▶</span>
+        <span class="node">FFmpeg / MediaCodec</span>
+      </div>
+      <div class="step-desc">Opus/AAC decoded via phone hardware; Hi-Res lossless FLAC/ALAC decoded via embedded <span class="highlight">C++ FFmpeg JNI</span>.</div>
+    </div>
+
+    <div class="step-row">
+      <div class="step-num">07</div>
+      <div class="step-flow">
+        <span class="node">Decoded PCM</span>
+        <span class="arrow">───▶</span>
+        <span class="node">Google Oboe (C++)</span>
+      </div>
+      <div class="step-desc">High-performance C++ audio engine (<span class="highlight">libMUZO_analysis.so</span>) handles low-latency audio delivery.</div>
+    </div>
+
+    <div class="step-row">
+      <div class="step-num">08</div>
+      <div class="step-flow">
+        <span class="node">Audio Engine</span>
+        <span class="arrow">───▶</span>
+        <span class="node">Foreground Service</span>
+      </div>
+      <div class="step-desc">Registered in Android's <span class="highlight">MediaSession Service</span> so music never stops when screen is turned off.</div>
+    </div>
+
+    <div class="step-row">
+      <div class="step-num">09</div>
+      <div class="step-flow">
+        <span class="node">Oboe Engine</span>
+        <span class="arrow">───▶</span>
+        <span class="node">Speakers / USB DAC</span>
+      </div>
+      <div class="step-desc">Streams directly to speakers, Bluetooth, or <span class="highlight">Bit-perfect USB DAC</span> (bypassing Android mixer).</div>
+    </div>
+  </div>
+
+  <div class="footer-legend">
+    <span>MUZO Android Architecture · Built with Jetpack Compose & Google Oboe</span>
+    <span>Features: 0-12s Crossfade · Offline LRU Cache · Bit-Perfect DAC Support</span>
+  </div>
+</div>
+
+</body>
+</html>

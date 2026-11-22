@@ -1,10 +1,10 @@
 /**
- * Party invites (JamInviteLink.kt): `https://MUZO.kushagrasingh.in/invite/<CODE>`,
+ * Party invites (JamInviteLink.kt): `https://muzoo.pages.dev/invite/<CODE>`,
  * optionally `?server=<custom server>`, and `MUZO://party/<CODE>`. On the
  * web the first is a route of this app (`/invite/:code`).
  */
 
-export const INVITE_ORIGIN = 'https://MUZO.kushagrasingh.in';
+export const INVITE_ORIGIN = 'https://muzoo.pages.dev';
 export const CODE_LENGTH = 6;
 
 /** Letters and digits only, upper case; null unless it's six of them. */
