@@ -2,9 +2,9 @@
 
 ### Aesthetic Music & Audio Client for Android and Web
 
-[![Android Release APK](https://github.com/rathod-ramraj/spotifyy/actions/workflows/android.yml/badge.svg)](https://github.com/rathod-ramraj/spotifyy/actions/workflows/android.yml)
-[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://github.com/rathod-ramraj/spotifyy/blob/main/LICENSE)
-[![GitHub Releases](https://img.shields.io/github/v/release/rathod-ramraj/spotifyy?style=flat&color=success)](https://github.com/rathod-ramraj/spotifyy/releases)
+[![Android Release APK](https://github.com/rathod-ramraj/MOZO/actions/workflows/android.yml/badge.svg)](https://github.com/rathod-ramraj/MOZO/actions/workflows/android.yml)
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://github.com/rathod-ramraj/MOZO/blob/main/LICENSE)
+[![GitHub Releases](https://img.shields.io/github/v/release/rathod-ramraj/MOZO?style=flat&color=success)](https://github.com/rathod-ramraj/MOZO/releases)
 
 ---
 
@@ -13,7 +13,7 @@
 ### Option 1: Direct APK Download (Latest Builds)
 Every update pushed to this repository automatically builds ready-to-install Android APKs via GitHub Actions:
 
-1. Go to **[GitHub Actions — Android Release APK](https://github.com/rathod-ramraj/spotifyy/actions/workflows/android.yml)**.
+1. Go to **[GitHub Actions — Android Release APK](https://github.com/rathod-ramraj/MOZO/actions/workflows/android.yml)**.
 2. Click the latest workflow run with a green checkmark (`✓`).
 3. Scroll down to the **Artifacts** section at the bottom.
 4. Click **`MUZO-prod-release-signed`** to download the `.zip` archive.
@@ -27,7 +27,7 @@ Every update pushed to this repository automatically builds ready-to-install And
 
 ### Option 2: GitHub Releases
 You can also download tagged releases directly from:
-👉 **[Releases Page](https://github.com/rathod-ramraj/spotifyy/releases)**
+👉 **[Releases Page](https://github.com/rathod-ramraj/MOZO/releases)**
 
 ---
 
@@ -144,8 +144,8 @@ sequenceDiagram
 
 ```bash
 # Clone the repository
-git clone https://github.com/rathod-ramraj/spotifyy.git
-cd spotifyy
+git clone https://github.com/rathod-ramraj/MOZO.git
+cd MOZO
 
 # Build debug APK
 ./gradlew :app:assembleProdDebug

@@ -1797,7 +1797,7 @@ fun SettingsScreen(
                         textDecoration = TextDecoration.Underline,
                     ),
                 )
-                withLink(LinkAnnotation.Url("https://github.com/rathod-ramraj/spotifyy", linkStyles)) {
+                withLink(LinkAnnotation.Url("https://github.com/rathod-ramraj/MOZO", linkStyles)) {
                     append("GitHub")
                 }
                 append("  ")

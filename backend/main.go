@@ -751,7 +751,7 @@ var inviteTemplate = template.Must(template.New("invite").Parse(`<!DOCTYPE html>
             <a id="joinBtn" href="{{.IntentURI}}" class="btn">Join Party in MUZO</a>
             <p class="footer-note">
                 Didn’t open automatically? Tap the button above.<br>
-                Don't have MUZO yet? <a href="https://github.com/rathod-ramraj/spotifyy/releases" target="_blank" rel="noopener">Download it here</a>.
+                Don't have MUZO yet? <a href="https://github.com/rathod-ramraj/MOZO/releases" target="_blank" rel="noopener">Download it here</a>.
             </p>
             <script>
                 var intentUri = {{.IntentURI}};

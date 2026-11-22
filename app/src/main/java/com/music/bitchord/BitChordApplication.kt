@@ -218,7 +218,7 @@ class MUZOApplication : Application(), SingletonImageLoader.Factory, Configurati
                     chain.request().newBuilder()
                         .header(
                             "User-Agent",
-                            "MUZO/${BuildConfig.VERSION_NAME} (Android; +https://github.com/rathod-ramraj/spotifyy)",
+                            "MUZO/${BuildConfig.VERSION_NAME} (Android; +https://github.com/rathod-ramraj/MOZO)",
                         )
                         .build(),
                 )
