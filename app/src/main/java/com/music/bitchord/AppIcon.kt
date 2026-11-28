@@ -2,17 +2,19 @@ package com.music.MUZO
 
 import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 
 /**
- * The home-screen icon choices. Each is an `<activity-alias>` in the manifest
- * carrying the launcher intent filter; exactly one is enabled at a time.
+ * The home-screen icon choices. Each (icon, [AppName]) pair maps to an
+ * `<activity-alias>` in the manifest carrying the launcher intent filter;
+ * exactly one is enabled at a time.
  *
  * The glass icons are adaptive icons whose foreground already holds the finished
  * icon in its own shape (Apple squircle, Samsung squircle or Pixel circle), so
  * [previewRes] — that foreground — shows the variant as designed rather than
- * through the device's launcher mask. The first two keep yesterday's alias
- * names so a choice made before the update stays enabled.
+ * through the device's launcher mask. When [AppName.MUZO] is active, the alias
+ * keeps the original bare name so a choice made before an update stays enabled.
  */
 enum class AppIcon(val alias: String, val iconRes: Int, val labelRes: Int, val previewRes: Int? = null) {
     Default("LauncherDefault", R.mipmap.ic_launcher, R.string.app_icon_default),
@@ -39,33 +41,112 @@ enum class AppIcon(val alias: String, val iconRes: Int, val labelRes: Int, val p
     PixelNeonCyan("LauncherPixelNeonCyan", R.mipmap.ic_pixel_neon_cyan, R.string.app_icon_pixel_neon_cyan, R.mipmap.ic_pixel_neon_cyan_foreground),
     PixelNeonViolet("LauncherPixelNeonViolet", R.mipmap.ic_pixel_neon_violet, R.string.app_icon_pixel_neon_violet, R.mipmap.ic_pixel_neon_violet_foreground);
 
-    private fun component(context: Context) =
-        ComponentName(context.packageName, "com.music.MUZO.$alias")
-
     companion object {
-        fun current(context: Context): AppIcon {
-            val pm = context.packageManager
-            return entries.firstOrNull {
-                pm.getComponentEnabledSetting(it.component(context)) ==
-                    PackageManager.COMPONENT_ENABLED_STATE_ENABLED
-            } ?: Default
+        private const val ALIAS_PACKAGE = "com.music.MUZO"
+
+        internal fun aliasName(icon: AppIcon, name: AppName): String =
+            if (name == AppName.MUZO) icon.alias else "${icon.alias}_${name.aliasSuffix}"
+
+        private val aliasLookup: Map<String, Pair<AppIcon, AppName>> by lazy {
+            buildMap(AppIcon.entries.size * AppName.entries.size) {
+                for (icon in AppIcon.entries) {
+                    for (name in AppName.entries) {
+                        put("$ALIAS_PACKAGE.${aliasName(icon, name)}", icon to name)
+                    }
+                }
+            }
         }
 
-        /** Enables [icon] before disabling the rest so there is never a moment with no launcher entry. */
-        fun apply(context: Context, icon: AppIcon) {
+        private fun launcherIntent(packageName: String) =
+            Intent(Intent.ACTION_MAIN)
+                .addCategory(Intent.CATEGORY_LAUNCHER)
+                .setPackage(packageName)
+
+        fun currentSelection(context: Context): Pair<AppIcon, AppName> {
             val pm = context.packageManager
+            val resolved = pm.queryIntentActivities(launcherIntent(context.packageName), 0)
+            var fallback: Pair<AppIcon, AppName>? = null
+            for (info in resolved) {
+                val className = info.activityInfo?.name ?: continue
+                val pair = aliasLookup[className] ?: continue
+                val state = pm.getComponentEnabledSetting(ComponentName(context.packageName, className))
+                if (state == PackageManager.COMPONENT_ENABLED_STATE_ENABLED) return pair
+                if (fallback == null) fallback = pair
+            }
+            return fallback ?: (Default to AppName.MUZO)
+        }
+
+        fun current(context: Context): AppIcon = currentSelection(context).first
+
+        /**
+         * Enables the alias for ([icon], [name]) before disabling currently active
+         * launcher aliases so there is never a moment with no launcher entry.
+         */
+        fun apply(context: Context, icon: AppIcon, name: AppName = AppName.current(context)) {
+            val pm = context.packageManager
+            val targetClass = "$ALIAS_PACKAGE.${aliasName(icon, name)}"
+            val currentlyActive = pm.queryIntentActivities(launcherIntent(context.packageName), 0)
+                .mapNotNull { it.activityInfo?.name }
+                .filter { it in aliasLookup && it != targetClass }
+
             pm.setComponentEnabledSetting(
-                icon.component(context),
+                ComponentName(context.packageName, targetClass),
                 PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
                 PackageManager.DONT_KILL_APP,
             )
-            entries.filter { it != icon }.forEach {
+
+            for (activeClass in currentlyActive) {
                 pm.setComponentEnabledSetting(
-                    it.component(context),
+                    ComponentName(context.packageName, activeClass),
                     PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
                     PackageManager.DONT_KILL_APP,
                 )
             }
+
+            // Ensure default manifest-enabled alias is disabled when switching away from it.
+            val defaultClass = "$ALIAS_PACKAGE.${Default.alias}"
+            if (targetClass != defaultClass && defaultClass !in currentlyActive) {
+                val state = pm.getComponentEnabledSetting(ComponentName(context.packageName, defaultClass))
+                if (state != PackageManager.COMPONENT_ENABLED_STATE_DISABLED) {
+                    pm.setComponentEnabledSetting(
+                        ComponentName(context.packageName, defaultClass),
+                        PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                        PackageManager.DONT_KILL_APP,
+                    )
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Preset home-screen app label choices. Combined with [AppIcon] via `<activity-alias>`
+ * entries in AndroidManifest.xml so both the icon and label can be changed independently.
+ */
+enum class AppName(val aliasSuffix: String, val labelRes: Int) {
+    MUZO("", R.string.app_name),
+    MOZO("MOZO", R.string.app_name_mozo),
+    BitChord("BitChord", R.string.app_name_bitchord),
+    Spotify("Spotify", R.string.app_name_spotify),
+    AppleMusic("AppleMusic", R.string.app_name_apple_music),
+    YouTubeMusic("YouTubeMusic", R.string.app_name_youtube_music),
+    AmazonMusic("AmazonMusic", R.string.app_name_amazon_music),
+    SoundCloud("SoundCloud", R.string.app_name_soundcloud),
+    JioSaavn("JioSaavn", R.string.app_name_jiosaavn),
+    Gaana("Gaana", R.string.app_name_gaana),
+    Boomplay("Boomplay", R.string.app_name_boomplay),
+    GenieMusic("GenieMusic", R.string.app_name_genie_music),
+    Music("Music", R.string.app_name_music),
+    Melody("Melody", R.string.app_name_melody),
+    Melofy("Melofy", R.string.app_name_melofy),
+    Tunely("Tunely", R.string.app_name_tunely),
+    Musicify("Musicify", R.string.app_name_musicify);
+
+    companion object {
+        fun current(context: Context): AppName = AppIcon.currentSelection(context).second
+
+        fun apply(context: Context, name: AppName, icon: AppIcon = AppIcon.current(context)) {
+            AppIcon.apply(context, icon, name)
         }
     }
 }

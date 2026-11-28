@@ -111,6 +111,7 @@ private val PreviewSong = Song(
 private val PreviewTabs = listOf(
     BottomTab("Play", MUZOIcons.Play),
     BottomTab("Explore", MUZOIcons.TabExplore),
+    BottomTab("Radio", MUZOIcons.TabRadio),
     BottomTab("Library", MUZOIcons.TabLibrary),
     BottomTab("Search", MUZOIcons.TabSearch),
 )
