@@ -83,17 +83,30 @@ jobs:
             fi
             cp "$apk_file" release-dist/
             if [ "$abi" = "universal" ]; then
-              cp "$apk_file" "release-dist/MOZO-${VERSION}.apk"
+              cp "$apk_file" "release-dist/MUZO-${VERSION}.apk"
             else
-              cp "$apk_file" "release-dist/MOZO-${VERSION}_${abi}.apk"
+              cp "$apk_file" "release-dist/MUZO-${VERSION}_${abi}.apk"
             fi
           done
 
-          # 2. Collect Wear OS APK if built
+          # 2. Collect TV APKs if built
+          for tv_apk in tv/build/outputs/apk/prod/release/*.apk; do
+            [ -f "$tv_apk" ] || continue
+            base=$(basename "$tv_apk")
+            if [[ "$base" == "tv-prod-universal-release.apk" ]]; then
+              cp "$tv_apk" "release-dist/MUZOTV-${VERSION}.apk"
+            else
+              abi="${base#tv-prod-}"
+              abi="${abi%-release.apk}"
+              cp "$tv_apk" "release-dist/MUZOTV-${VERSION}_${abi}.apk"
+            fi
+          done
+
+          # 3. Collect Wear OS APK if built
           WEAR_APK="wearos/build/outputs/apk/prod/release/MUZOWear-prod-release.apk"
           if [ -f "$WEAR_APK" ]; then
             cp "$WEAR_APK" release-dist/
-            cp "$WEAR_APK" "release-dist/MOZO-WearOS-${VERSION}.apk"
+            cp "$WEAR_APK" "release-dist/MUZOWear-${VERSION}.apk"
           else
             echo "WARNING: Wear OS APK not found at $WEAR_APK, skipping Wear OS upload"
           fi

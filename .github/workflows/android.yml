@@ -47,8 +47,20 @@ jobs:
     - name: Grant execute permission for gradlew
       run: chmod +x gradlew
 
+    - name: Compute Auto-Incrementing Release Version
+      id: ver
+      run: |
+        BASE_VER=$(grep -oE '"[0-9]+\.[0-9]+\.[0-9]+"' build.gradle.kts | head -n 1 | tr -d '"')
+        BASE_CODE=$(grep -oE 'MUZO_VERSION_CODE.*\?:[[:space:]]*[0-9]+' build.gradle.kts | grep -oE '[0-9]+$' || echo 43)
+        VERSION="${BASE_VER}.${{ github.run_number }}"
+        VERSION_CODE=$((BASE_CODE + github.run_number))
+        echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+        echo "version_code=${VERSION_CODE}" >> "$GITHUB_OUTPUT"
+        echo "tag=v${VERSION}" >> "$GITHUB_OUTPUT"
+        echo "Building MUZO v${VERSION} (versionCode ${VERSION_CODE})"
+
     - name: Build Signed Prod Release APK
-      run: ./gradlew assembleProdRelease
+      run: ./gradlew assembleProdRelease -PMUZO_VERSION_NAME="${{ steps.ver.outputs.version }}" -PMUZO_VERSION_CODE="${{ steps.ver.outputs.version_code }}"
 
     - name: Upload APK Artifact
       uses: actions/upload-artifact@v4
@@ -74,40 +86,64 @@ jobs:
         path: tv/build/outputs/apk/prod/release/*.apk
         if-no-files-found: error
 
-    - name: Prepare Rolling Release Assets
+    - name: Prepare Release Assets
       run: |
+        VERSION="${{ steps.ver.outputs.version }}"
         mkdir -p rolling-dist
-        cp app/build/outputs/apk/prod/release/*.apk rolling-dist/
-        if ls wearos/build/outputs/apk/prod/release/*.apk 1>/dev/null 2>&1; then
-          cp wearos/build/outputs/apk/prod/release/*.apk rolling-dist/
+
+        # Versioned MUZO APKs (matched by in-app AppUpdateChecker via "MUZO-" prefix)
+        # + stable README direct-download filenames (app-prod-*.apk)
+        for apk in app/build/outputs/apk/prod/release/*.apk; do
+          base=$(basename "$apk")
+          cp "$apk" "rolling-dist/$base"
+          if [[ "$base" == "app-prod-universal-release.apk" ]]; then
+            cp "$apk" "rolling-dist/MUZO-${VERSION}.apk"
+          else
+            abi="${base#app-prod-}"
+            abi="${abi%-release.apk}"
+            cp "$apk" "rolling-dist/MUZO-${VERSION}_${abi}.apk"
+          fi
+        done
+
+        # Android TV APKs (matched by TV AppUpdateChecker via "MUZOTV-" prefix)
+        for apk in tv/build/outputs/apk/prod/release/*.apk; do
+          [ -f "$apk" ] || continue
+          base=$(basename "$apk")
+          if [[ "$base" == "tv-prod-universal-release.apk" ]]; then
+            cp "$apk" "rolling-dist/MUZOTV-${VERSION}.apk"
+          else
+            abi="${base#tv-prod-}"
+            abi="${abi%-release.apk}"
+            cp "$apk" "rolling-dist/MUZOTV-${VERSION}_${abi}.apk"
+          fi
+        done
+
+        # Wear OS APK (versioned + stable README filename)
+        WEAR_APK="wearos/build/outputs/apk/prod/release/MUZOWear-prod-release.apk"
+        if [ -f "$WEAR_APK" ]; then
+          cp "$WEAR_APK" rolling-dist/
+          cp "$WEAR_APK" "rolling-dist/MUZOWear-${VERSION}.apk"
         fi
-        if ls tv/build/outputs/apk/prod/release/*.apk 1>/dev/null 2>&1; then
-          cp tv/build/outputs/apk/prod/release/*.apk rolling-dist/
-        fi
+
         if [ -f app/src/main/assets/beat_this_final0_q8.onnx ] && [ -f app/src/main/assets/vocals_umxhq_int8.onnx ]; then
-          (cd app/src/main/assets && zip -r "$GITHUB_WORKSPACE/rolling-dist/onnx-models.zip" beat_this_final0_q8.onnx vocals_umxhq_int8.onnx)
+          (cd app/src/main/assets && zip -r "$GITHUB_WORKSPACE/rolling-dist/onnx-models-${VERSION}.zip" beat_this_final0_q8.onnx vocals_umxhq_int8.onnx)
         fi
         cd rolling-dist
         sha256sum * > SHA256SUMS.txt
         ls -lh
 
-    - name: Move Rolling Release Tag
-      run: |
-        git config user.name "github-actions[bot]"
-        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-        git tag -fa latest -m "Rolling release from ${{ github.sha }}"
-        git push -f origin latest
-
-    - name: Publish Rolling Release
+    - name: Publish Auto-Update Release
       uses: softprops/action-gh-release@v2
       with:
-        tag_name: latest
-        name: MOZO Latest (Rolling)
+        tag_name: ${{ steps.ver.outputs.tag }}
+        target_commitish: ${{ github.sha }}
+        name: MUZO ${{ steps.ver.outputs.tag }}
         body: |
-          Automated rolling release built from `main` (`${{ github.sha }}`).
+          Automated build from `main` (`${{ github.sha }}`).
 
-          Includes the latest signed APKs (Phone Universal & per-ABI splits, Wear OS, Android TV), ONNX models, and `SHA256SUMS.txt`.
+          Includes `MUZO-${{ steps.ver.outputs.version }}*.apk` (triggers in-app updates automatically), `MUZOTV-${{ steps.ver.outputs.version }}*.apk`, `MUZOWear-${{ steps.ver.outputs.version }}.apk`, ONNX models, and `SHA256SUMS.txt`.
         files: rolling-dist/*
+        generate_release_notes: true
         draft: false
         prerelease: false
         make_latest: 'true'
