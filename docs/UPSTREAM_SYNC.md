@@ -2,7 +2,7 @@
 
 This repository tracks file-level changes from `https://github.com/kushagrasinghx/BitChord` **without** pulling upstream commit history or merging branches, preserving `com.music.MUZO` package declarations, `MOZO` branding, Cloudflare domains (`muzoo.pages.dev`), release workflows, and signing fallbacks.
 
-- **Last Synced Upstream Commit:** `07c37221` (`v1.10.1`)
+- **Last Synced Upstream Commit:** `06b65858` (PR `#2250`, Desktop Electron + Web updates)
 
 ---
 

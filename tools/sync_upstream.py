@@ -51,6 +51,8 @@ PROTECTED = {
 # that require inspecting upstream diff and merging carefully.
 MANUAL_MERGE = {
     ".github/workflows/android.yml",
+    ".github/workflows/desktop.yml",
+    "SECURITY.md",
     "build.gradle.kts",
     "app/build.gradle.kts",
     "tv/build.gradle.kts",
@@ -58,7 +60,9 @@ MANUAL_MERGE = {
     "shared/build.gradle.kts",
     "app/src/main/AndroidManifest.xml",
     "tv/src/main/AndroidManifest.xml",
+    "app/src/main/java/com/music/bitchord/AppIcon.kt",
     "app/src/main/java/com/music/bitchord/BitChordApplication.kt",
+    "app/src/main/res/values/strings.xml",
     "app/src/main/java/com/music/bitchord/data/AppUpdateChecker.kt",
     "app/src/main/java/com/music/bitchord/data/discord/DiscordRPC.kt",
     "app/src/main/java/com/music/bitchord/data/listentogether/JamInviteLink.kt",
@@ -124,14 +128,14 @@ def transform(text: str, filepath: str) -> str:
         return transform_cpp(text)
     if filepath.endswith(".xml"):
         return transform_xml(text)
-    if filepath.endswith((".ts", ".tsx", ".js", ".mjs", ".vue", ".html", ".css", ".md", ".sh", ".py", ".config", ".go")):
+    if filepath.endswith((".ts", ".tsx", ".js", ".mjs", ".vue", ".html", ".css", ".md", ".sh", ".py", ".config", ".go", ".json", ".yaml", ".yml", ".nsh")):
         return transform_generic(text)
     return text
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Sync file-level changes from upstream BitChord.")
-    parser.add_argument("--base", default="07c37221", help="Last synced upstream commit hash (default: 07c37221 / v1.10.1)")
+    parser.add_argument("--base", default="06b65858", help="Last synced upstream commit hash (default: 06b65858)")
     parser.add_argument("--target", default="upstream/main", help="Upstream ref to sync to (default: upstream/main)")
     parser.add_argument("--no-fetch", action="store_true", help="Skip 'git fetch upstream'")
     args = parser.parse_args()
