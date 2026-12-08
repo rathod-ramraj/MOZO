@@ -35,7 +35,7 @@ function host(): TabsHost {
   return tabsHost;
 }
 
-export const EXTENSION_ORIGIN = 'MUZO-extension://app';
+export const EXTENSION_ORIGIN = 'muzo-extension://app';
 
 function appSession(): Session {
   return electronSession.defaultSession;

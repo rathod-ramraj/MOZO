@@ -31,7 +31,7 @@ import { browserWindows, closeBrowserWindow, openBrowserWindow, openExternally, 
  */
 
 const APP_SCHEME = 'app';
-const APP_ORIGIN = `${APP_SCHEME}://MUZO`;
+const APP_ORIGIN = `${APP_SCHEME}://muzo`;
 const DEV_ORIGIN = 'http://localhost:5173';
 const DEV = process.argv.includes('--dev');
 const PAGE_ORIGIN = DEV ? DEV_ORIGIN : APP_ORIGIN;

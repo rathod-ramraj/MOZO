@@ -115,7 +115,11 @@ def transform_xml(text: str) -> str:
 
 def transform_generic(text: str) -> str:
     return (
-        text.replace("BitChord", "MUZO")
+        text.replace("app://bitchord", "app://muzo")
+        .replace("bitchord-media", "muzo-media")
+        .replace("bitchord-extension://", "muzo-extension://")
+        .replace("bitchord://", "muzo://")
+        .replace("BitChord", "MUZO")
         .replace("bitchord", "MUZO")
         .replace("BITCHORD", "MUZO")
     )

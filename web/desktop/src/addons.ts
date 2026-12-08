@@ -434,7 +434,7 @@ export async function handleAddonRequest(request: BridgeRequest): Promise<Bridge
  * URL keeps the original's shape, so a DASH manifest's relative segment URLs
  * resolve to the same scheme.
  */
-export const MEDIA_SCHEME = 'MUZO-media';
+export const MEDIA_SCHEME = 'muzo-media';
 
 export const mediaScheme: CustomScheme = {
   scheme: MEDIA_SCHEME,
