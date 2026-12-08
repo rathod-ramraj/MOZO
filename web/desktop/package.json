@@ -3,6 +3,7 @@
   "private": true,
   "version": "1.10.0",
   "description": "MUZO for Windows, macOS and Linux",
+  "license": "GPL-3.0",
   "author": "Kushagra Singh",
   "homepage": "https://muzoo.pages.dev",
   "main": "out/main.cjs",

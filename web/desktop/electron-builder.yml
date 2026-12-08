@@ -23,6 +23,8 @@ win:
   target:
     - target: nsis
       arch: [x64]
+    - target: msi
+      arch: [x64]
 nsis:
   oneClick: false
   perMachine: false
@@ -33,6 +35,8 @@ mac:
   category: public.app-category.music
   target:
     - target: dmg
+      arch: [arm64, x64]
+    - target: zip
       arch: [arm64, x64]
   # No Apple Developer ID yet: ad-hoc signed, so Apple silicon runs it, but
   # Gatekeeper asks the user to allow it once (README).
@@ -50,4 +54,6 @@ linux:
     - target: AppImage
       arch: [x64]
     - target: deb
+      arch: [x64]
+    - target: rpm
       arch: [x64]

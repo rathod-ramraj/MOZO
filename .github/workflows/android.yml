@@ -9,11 +9,16 @@ concurrency:
   group: android-rolling-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: write
+
 jobs:
   build-prod-release:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    outputs:
+      release_tag: ${{ steps.ver.outputs.tag }}
 
     steps:
     - name: Checkout Repository
@@ -142,10 +147,20 @@ jobs:
         body: |
           Automated build from `main` (`${{ github.sha }}`).
 
-          Includes `MUZO-${{ steps.ver.outputs.version }}*.apk` (triggers in-app updates automatically), `MUZOTV-${{ steps.ver.outputs.version }}*.apk`, `MUZOWear-${{ steps.ver.outputs.version }}.apk`, ONNX models, and `SHA256SUMS.txt`.
+          Includes Android Phone (`MUZO-${{ steps.ver.outputs.version }}*.apk`), Android TV (`MUZOTV-*.apk`), Wear OS (`MUZOWear-*.apk`), Desktop installers (Windows EXE/MSI, macOS DMG/ZIP, Linux AppImage/DEB/RPM), ONNX models, and `SHA256SUMS.txt`.
         files: rolling-dist/*
         generate_release_notes: true
         draft: false
         prerelease: false
         make_latest: 'true'
         fail_on_unmatched_files: true
+
+  publish-desktop:
+    name: Desktop Release Installers
+    needs: build-prod-release
+    permissions:
+      contents: write
+    uses: ./.github/workflows/desktop.yml
+    with:
+      release_tag: ${{ needs.build-prod-release.outputs.release_tag }}
+    secrets: inherit
