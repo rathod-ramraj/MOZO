@@ -35,11 +35,11 @@ mac:
   category: public.app-category.music
   target:
     - target: dmg
-      arch: [arm64, x64]
+      arch: [arm64, x64, universal]
     - target: zip
-      arch: [arm64, x64]
-  # No Apple Developer ID yet: ad-hoc signed, so Apple silicon runs it, but
-  # Gatekeeper asks the user to allow it once (README).
+      arch: [arm64, x64, universal]
+  # Ad-hoc signed by default so Apple Silicon runs unsigned local builds;
+  # desktop.yml overrides identity/hardenedRuntime when CSC_LINK is set.
   identity: '-'
   hardenedRuntime: false
   gatekeeperAssess: false

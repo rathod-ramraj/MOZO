@@ -1,4 +1,4 @@
-import { ArrowUpRight, ListMusic, Settings } from 'lucide-react';
+import { Download, ListMusic, Settings } from 'lucide-react';
 import type { MouseEvent } from 'react';
 import { MdOutlineExtension } from 'react-icons/md';
 import { useLocation, useNavigate } from 'react-router';
@@ -275,10 +275,14 @@ export function Sidebar() {
                 <AccountButton />
               </div>
             ) : (
-              <a className="inline-flex items-center gap-1 ps-1 type-callout text-primary hover:underline" href={config.androidAppUrl} target="_blank" rel="noreferrer">
-                <span>Get the Android app</span>
-                <ArrowUpRight size={14} strokeWidth={2} className="transition-colors duration-200 [color:var(--artist-icon,currentColor)]" />
-              </a>
+              <PrefetchNavLink
+                to="/download"
+                className="inline-flex items-center gap-1.5 ps-1 type-callout text-primary hover:underline"
+                onClick={close}
+              >
+                <Download size={14} strokeWidth={2} className="transition-colors duration-200 [color:var(--artist-icon,currentColor)]" aria-hidden="true" />
+                <span>Get the apps</span>
+              </PrefetchNavLink>
             )}
             <PrefetchNavLink
               to="/settings"

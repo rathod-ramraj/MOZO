@@ -185,7 +185,11 @@ export default function ExtensionPage() {
         )}
         <p className={settingsUi.footer}>
           The extension does the networking and sign-in work a web page isn’t allowed to do. Addons and most lyric
-          providers work without it.
+          providers work without it, or{' '}
+          <PrefetchLink to="/download" className={settingsUi.inlineLink}>
+            download MUZO Desktop
+          </PrefetchLink>{' '}
+          which includes everything built in.
         </p>
 
         <h2 className={settingsUi.sectionHeader}>Get the extension</h2>

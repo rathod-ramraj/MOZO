@@ -29,6 +29,20 @@
 
 ---
 
+### Desktop Apps (macOS, Windows & Linux — No Extension Required)
+
+> Auto-detect the recommended build for your computer at **[muzoo.pages.dev/download](https://muzoo.pages.dev/download)**, or download any installer from the **[Latest Release](https://github.com/rathod-ramraj/MOZO/releases/latest)**:
+
+| Platform | File Pattern | Notes |
+| :--- | :--- | :--- |
+| **macOS · Apple Silicon (M1–M4)** | **`MUZO-<ver>-mac-arm64.dmg`** (or `.zip`) | Recommended native ARM64 build for Apple Silicon |
+| **macOS · Universal (Apple Silicon & Intel)** | **`MUZO-<ver>-mac-universal.dmg`** (or `.zip`) | Single DMG running natively on both Apple Silicon & Intel Macs |
+| **macOS · Intel** | **`MUZO-<ver>-mac-x64.dmg`** (or `.zip`) | Native x64 build for Intel Macs |
+| **Windows (64-bit)** | **`MUZO-<ver>-win-x64.exe`** / `.msi` | Windows 10/11 installer |
+| **Linux (64-bit)** | **`.AppImage`** / **`.deb`** / **`.rpm`** | Portable AppImage & Debian/RPM packages |
+
+> **macOS Gatekeeper Note:** Until Apple Developer ID notarization credentials are configured, right-click **MUZO.app** in Applications → **Open** (or run `xattr -cr /Applications/MUZO.app`) on first launch.
+
 ### Alternative: GitHub Releases Page
 You can also view all releases, changelogs, and older versions directly from the:
 👉 **[Releases Page](https://github.com/rathod-ramraj/MOZO/releases)**

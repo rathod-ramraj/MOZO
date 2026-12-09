@@ -45,18 +45,22 @@ VITE_PARTY_SERVER_URL=https://… corepack pnpm --dir web/desktop dist
 
 This writes the installer for the current OS to `release/`. CI (`.github/workflows/desktop.yml`) builds all three OSes:
 
-- **Windows**: NSIS installer (x64)
-- **macOS**: DMG (Apple silicon and Intel), ad-hoc signed
-- **Linux**: AppImage and .deb (x64)
+- **Windows**: NSIS installer & MSI (x64)
+- **macOS**: DMG & ZIP (`arm64` Apple Silicon, `x64` Intel, and `universal`)
+- **Linux**: AppImage, `.deb` and `.rpm` (x64)
 
 A push to `main` or a pull request that touches `web/` builds all three and keeps the installers as run artifacts. *Run workflow* does the same on any branch. When a GitHub release is published, the workflow builds with the version from the tag (`v1.10` becomes `1.10.0`) and attaches the installers to that release. A release build needs the repository variable `VITE_PARTY_SERVER_URL`.
 
 The icon is `build/icon.png`, rendered from `web/app/public/favicon.svg` by `corepack pnpm --dir web/desktop icon`.
 
-## Unsigned builds
+## Signing & notarization
 
-None of the builds is code-signed yet.
+By default, builds are unsigned / ad-hoc signed so anyone can build without certificates:
 
 - **Windows**: SmartScreen warns on first run. Choose *More info*, then *Run anyway*.
-- **macOS**: Gatekeeper blocks the first launch. Right-click the app, choose *Open*, or run `xattr -cr /Applications/MUZO.app`. A Developer ID and notarization would remove this.
-- **Linux**: on distributions that restrict unprivileged user namespaces (Ubuntu 24.04 and later), the AppImage may refuse to start. In that case, use the .deb, or start the AppImage with `--no-sandbox`.
+- **macOS**: Gatekeeper blocks the first launch. Right-click the app, choose *Open*, or run `xattr -cr /Applications/MUZO.app`.
+- **Linux**: on distributions that restrict unprivileged user namespaces (Ubuntu 24.04 and later), the AppImage may refuse to start. In that case, use the `.deb`, or start the AppImage with `--no-sandbox`.
+
+To enable Developer ID signing and Apple notarization in `.github/workflows/desktop.yml`, add these GitHub repository secrets:
+- `CSC_LINK` (base64 `.p12` Developer ID Application certificate) and `CSC_KEY_PASSWORD`
+- Either App Store Connect API credentials (`APPLE_API_KEY_P8`, `APPLE_API_KEY_ID`, `APPLE_API_ISSUER`) or Apple ID credentials (`APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD`, `APPLE_TEAM_ID`)
