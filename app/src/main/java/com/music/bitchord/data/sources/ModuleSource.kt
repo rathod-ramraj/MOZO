@@ -3,6 +3,7 @@ package com.music.MUZO.data.sources
 import android.util.Log
 import com.music.MUZO.data.TrackLog
 import com.music.MUZO.data.model.Song
+import com.music.MUZO.data.proxy.ProxyRouter
 import com.music.MUZO.data.settings.AppSettings
 import com.music.MUZO.data.sources.module.ModuleManager
 import com.music.MUZO.data.sources.module.ModuleSearchResult
@@ -43,7 +44,7 @@ class ModuleSource(
      * what keeps the QuickJS engines alive between a search and the stream
      * call for a result it returned.
      */
-    private val manager = ModuleManager()
+    private val manager = ModuleManager(config.id)
 
     // ── Health ────────────────────────────────────────────────────────────
 
@@ -284,6 +285,7 @@ class ModuleSource(
                 )
                 return@withContext null
             }
+            ProxyRouter.rememberStreamHost(config.id, url)
             SourceStream(url = url, format = format)
         }
 

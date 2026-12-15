@@ -1,0 +1,22 @@
+# Android Auto's start-up path. Profiles recorded from the phone UI (#2053) can't reach it:
+# only a trusted controller such as Android Auto may bind the library session, so the generator
+# can't record it. Without these rules the car path is only precompiled while a blanket
+# wildcard profile is in place.
+HSPLcom/music/MUZO/playback/PlaybackService$MediaLibraryCallback;->**(**)**
+HSPLcom/music/MUZO/playback/PlaybackService$MediaLibraryCallback$*;->**(**)**
+HSPLcom/music/MUZO/playback/CarArtwork;->**(**)**
+HSPLcom/music/MUZO/playback/CarArtworkProvider;->**(**)**
+HSPLcom/music/MUZO/playback/ShortLivedCache;->**(**)**
+HSPLcom/music/MUZO/playback/PlaybackService;->*forCar*(**)**
+HSPLcom/music/MUZO/playback/PlaybackService;->*withInlineCovers*(**)**
+HSPLcom/music/MUZO/playback/PlaybackService;->*createFolderItem*(**)**
+HSPLcom/music/MUZO/playback/PlaybackService;->*createGridPlaylistItem*(**)**
+HSPLcom/music/MUZO/playback/PlaybackService;->*createInfoItem*(**)**
+HSPLcom/music/MUZO/playback/PlaybackService;->*loadFailedItem*(**)**
+HSPLcom/music/MUZO/playback/PlaybackService;->*autoBrowseItems*(**)**
+HSPLcom/music/MUZO/playback/PlaybackService;->*browsePage*(**)**
+HSPLcom/music/MUZO/playback/PlaybackService;->*fetchBrowsePage*(**)**
+HSPLcom/music/MUZO/playback/PlaybackService;->*browseItemToGridItem*(**)**
+HSPLcom/music/MUZO/playback/PlaybackService;->*buildContentStyleBundle*(**)**
+HSPLcom/music/MUZO/playback/PlaybackService;->*playableStyleFor*(**)**
+HSPLcom/music/MUZO/playback/PlaybackService;->*paginate*(**)**

@@ -40,8 +40,12 @@ PROTECTED = {
     "web/README.md",
     "web/app/.env.example",
     "web/app/src/config.ts",
+    "web/app/src/lib/platformDownload.ts",
+    "web/app/src/lib/platformDownload.test.ts",
+    "web/app/src/pages/DownloadPage.tsx",
     "web/app/src/party/invite.ts",
     "web/app/src/party/party.test.ts",
+    "web/desktop/build/entitlements.mac.plist",
     "web/extension/lib/discord.ts",
     "web/extension/site.config.ts",
     "web/extension/wxt.config.ts",
@@ -70,6 +74,12 @@ MANUAL_MERGE = {
     "app/src/test/java/com/music/bitchord/JamInviteLinkTest.kt",
     "backend/main.go",
     "docs/web-app-build-prompt.md",
+    "app/src/main/java/com/music/bitchord/playback/smart/AutomixModels.kt",
+    "web/app/src/pageRegistry.tsx",
+    "web/app/src/pages/ExtensionPage.tsx",
+    "web/app/src/shell/Sidebar.tsx",
+    "web/desktop/README.md",
+    "web/desktop/electron-builder.yml",
     "shared/src/commonMain/kotlin/com/music/bitchord/data/listentogether/JamInvite.kt",
     "shared/src/commonTest/kotlin/com/music/bitchord/data/listentogether/JamInviteTest.kt",
     "shared/src/jvmSharedMain/kotlin/com/music/bitchord/data/presence/Presence.kt",
@@ -82,6 +92,8 @@ def transform_kt(text: str) -> str:
         .replace("import com.music.bitchord.", "import com.music.MUZO.")
         .replace("com.music.bitchord.", "com.music.MUZO.")
         .replace("com.music.bitchord", "com.music.MUZO")
+        .replace("https://github.com/kushagrasinghx/BitChord/releases/latest/download/model_", "__UPSTREAM_MODEL_URL__")
+        .replace("https://github.com/kushagrasinghx/BitChord", "https://github.com/rathod-ramraj/MOZO")
         .replace("BitChordIcons", "MUZOIcons")
         .replace("BitChordTheme", "MUZOTheme")
         .replace("BitChordTypography", "MUZOTypography")
@@ -92,6 +104,7 @@ def transform_kt(text: str) -> str:
         .replace("BITCHORD_LYRICS", "MUZO_LYRICS")
         .replace("BitChord", "MUZO")
         .replace("bitchord", "MUZO")
+        .replace("__UPSTREAM_MODEL_URL__", "https://github.com/kushagrasinghx/BitChord/releases/latest/download/model_")
     )
 
 
@@ -116,6 +129,7 @@ def transform_xml(text: str) -> str:
 def transform_generic(text: str) -> str:
     return (
         text.replace("app://bitchord", "app://muzo")
+        .replace("https://github.com/kushagrasinghx/BitChord", "https://github.com/rathod-ramraj/MOZO")
         .replace("bitchord-media", "muzo-media")
         .replace("bitchord-extension://", "muzo-extension://")
         .replace("bitchord://", "muzo://")
@@ -132,6 +146,8 @@ def transform(text: str, filepath: str) -> str:
         return transform_cpp(text)
     if filepath.endswith(".xml"):
         return transform_xml(text)
+    if filepath.endswith(".txt") and "baselineProfiles/" in filepath:
+        return text.replace("com/music/bitchord/", "com/music/MUZO/")
     if filepath.endswith((".ts", ".tsx", ".js", ".mjs", ".vue", ".html", ".css", ".md", ".sh", ".py", ".config", ".go", ".json", ".yaml", ".yml", ".nsh")):
         return transform_generic(text)
     return text
@@ -139,7 +155,7 @@ def transform(text: str, filepath: str) -> str:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Sync file-level changes from upstream BitChord.")
-    parser.add_argument("--base", default="06b65858", help="Last synced upstream commit hash (default: 06b65858)")
+    parser.add_argument("--base", default="84e796cd", help="Last synced upstream commit hash (default: 84e796cd)")
     parser.add_argument("--target", default="upstream/main", help="Upstream ref to sync to (default: upstream/main)")
     parser.add_argument("--no-fetch", action="store_true", help="Skip 'git fetch upstream'")
     args = parser.parse_args()
