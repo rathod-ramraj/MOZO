@@ -132,7 +132,6 @@ def transform_generic(text: str) -> str:
         .replace("https://github.com/kushagrasinghx/BitChord", "https://github.com/rathod-ramraj/MOZO")
         .replace("bitchord-media", "muzo-media")
         .replace("bitchord-extension://", "muzo-extension://")
-        .replace("bitchord://", "muzo://")
         .replace("BitChord", "MUZO")
         .replace("bitchord", "MUZO")
         .replace("BITCHORD", "MUZO")

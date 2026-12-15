@@ -331,6 +331,7 @@
     <string name="show_nerd_stats_subtitle">플레이어에 코덱, 비트레이트, 샘플률 표시</string>
     <string name="app_icon">앱 아이콘</string>
     <string name="app_icon_default">기본값</string>
+    <string name="app_name_setting">앱 이름</string>
     <string name="app_icon_liquid_glass" translatable="false">Liquid Glass</string>
     <string name="app_icon_liquid_glass_dark" translatable="false">Liquid Glass Dark</string>
     <string name="app_icon_liquid_glass_clear" translatable="false">Liquid Glass Clear</string>
