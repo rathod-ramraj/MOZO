@@ -7,7 +7,7 @@ Usage:
     python3 tools/sync_upstream.py [--base <commit>] [--target <ref>] [--apply-manual]
 
 Defaults:
-    --base   07c37221  (last synced upstream commit: v1.10.1)
+    --base   2e7d9d37  (last synced upstream commit: v1.11)
     --target upstream/main
 """
 
@@ -58,6 +58,7 @@ MANUAL_MERGE = {
     ".github/workflows/desktop.yml",
     "SECURITY.md",
     "build.gradle.kts",
+    "settings.gradle.kts",
     "app/build.gradle.kts",
     "tv/build.gradle.kts",
     "wearos/build.gradle.kts",
@@ -80,6 +81,8 @@ MANUAL_MERGE = {
     "web/app/src/shell/Sidebar.tsx",
     "web/desktop/README.md",
     "web/desktop/electron-builder.yml",
+    "web/desktop/package.json",
+    "web/desktop/src/main.ts",
     "shared/src/commonMain/kotlin/com/music/bitchord/data/listentogether/JamInvite.kt",
     "shared/src/commonTest/kotlin/com/music/bitchord/data/listentogether/JamInviteTest.kt",
     "shared/src/jvmSharedMain/kotlin/com/music/bitchord/data/presence/Presence.kt",
@@ -94,6 +97,8 @@ def transform_kt(text: str) -> str:
         .replace("com.music.bitchord", "com.music.MUZO")
         .replace("https://github.com/kushagrasinghx/BitChord/releases/latest/download/model_", "__UPSTREAM_MODEL_URL__")
         .replace("https://github.com/kushagrasinghx/BitChord", "https://github.com/rathod-ramraj/MOZO")
+        .replace("bitchord-connect/v1", "__UPSTREAM_CONNECT_V1__")
+        .replace("_bitchord._tcp", "_muzo._tcp")
         .replace("BitChordIcons", "MUZOIcons")
         .replace("BitChordTheme", "MUZOTheme")
         .replace("BitChordTypography", "MUZOTypography")
@@ -104,6 +109,7 @@ def transform_kt(text: str) -> str:
         .replace("BITCHORD_LYRICS", "MUZO_LYRICS")
         .replace("BitChord", "MUZO")
         .replace("bitchord", "MUZO")
+        .replace("__UPSTREAM_CONNECT_V1__", "bitchord-connect/v1")
         .replace("__UPSTREAM_MODEL_URL__", "https://github.com/kushagrasinghx/BitChord/releases/latest/download/model_")
     )
 
@@ -121,6 +127,7 @@ def transform_xml(text: str) -> str:
     return (
         text.replace("com.music.bitchord.", "com.music.MUZO.")
         .replace("com.music.bitchord", "com.music.MUZO")
+        .replace("بیت‌کورد", "MUZO")
         .replace("BitChord", "MUZO")
         .replace("bitchord", "MUZO")
     )
@@ -129,12 +136,19 @@ def transform_xml(text: str) -> str:
 def transform_generic(text: str) -> str:
     return (
         text.replace("app://bitchord", "app://muzo")
+        .replace("${APP_SCHEME}://bitchord", "${APP_SCHEME}://muzo")
         .replace("https://github.com/kushagrasinghx/BitChord", "https://github.com/rathod-ramraj/MOZO")
+        .replace("bitchord-connect/v1", "__UPSTREAM_CONNECT_V1__")
+        .replace("_bitchord._tcp", "_muzo._tcp")
         .replace("bitchord-media", "muzo-media")
+        .replace("bitchord-cover", "muzo-cover")
+        .replace("bitchord-local", "muzo-local")
+        .replace("bitchord-thumb", "muzo-thumb")
         .replace("bitchord-extension://", "muzo-extension://")
         .replace("BitChord", "MUZO")
         .replace("bitchord", "MUZO")
         .replace("BITCHORD", "MUZO")
+        .replace("__UPSTREAM_CONNECT_V1__", "bitchord-connect/v1")
     )
 
 
@@ -154,7 +168,7 @@ def transform(text: str, filepath: str) -> str:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Sync file-level changes from upstream BitChord.")
-    parser.add_argument("--base", default="84e796cd", help="Last synced upstream commit hash (default: 84e796cd)")
+    parser.add_argument("--base", default="2e7d9d37", help="Last synced upstream commit hash (default: 2e7d9d37)")
     parser.add_argument("--target", default="upstream/main", help="Upstream ref to sync to (default: upstream/main)")
     parser.add_argument("--no-fetch", action="store_true", help="Skip 'git fetch upstream'")
     args = parser.parse_args()
@@ -187,7 +201,12 @@ def main() -> int:
         # Handle renames (R100 old new) cleanly as delete + add
         if status.startswith("R") and len(parts) == 3:
             old_path, new_path = parts[1], parts[2]
-            if old_path not in PROTECTED and os.path.exists(old_path):
+            if (
+                old_path not in PROTECTED
+                and not old_path.startswith("web/")
+                and old_path not in {".github/workflows/desktop.yml", ".github/workflows/web.yml", "docs/web-app-build-prompt.md"}
+                and os.path.exists(old_path)
+            ):
                 os.remove(old_path)
                 deleted += 1
             filepath = new_path
@@ -204,6 +223,12 @@ def main() -> int:
             continue
 
         if status.startswith("D"):
+            if (
+                filepath.startswith("web/")
+                or filepath in {".github/workflows/desktop.yml", ".github/workflows/web.yml", "docs/web-app-build-prompt.md"}
+            ):
+                skipped_protected.append(filepath)
+                continue
             if os.path.exists(filepath):
                 os.remove(filepath)
                 deleted += 1

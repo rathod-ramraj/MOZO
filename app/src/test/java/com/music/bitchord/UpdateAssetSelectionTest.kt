@@ -2,6 +2,7 @@ package com.music.MUZO
 
 import com.music.MUZO.data.AppUpdateChecker
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -48,5 +49,38 @@ class UpdateAssetSelectionTest {
         // A dev build offered the release APK.
         assertEquals(false, AppUpdateChecker.isExpectedPackage("com.music.MUZO", "com.dev.MUZO"))
         assertEquals(false, AppUpdateChecker.isExpectedPackage(null, "com.music.MUZO"))
+    }
+
+    private fun apk(name: String) =
+        """{"name":"$name","browser_download_url":"https://x/$name","state":"uploaded"}"""
+
+    private fun releases(vararg assetNames: List<String>) = Json.parseToJsonElement(
+        assetNames.joinToString(",", "[", "]") { names -> """{"assets":[${names.joinToString(",") { apk(it) }}]}""" },
+    ).jsonArray
+
+    @Test
+    fun `TV skips a newer release that has no TV APK`() {
+        val update = AppUpdateChecker.findTvUpdate(
+            releases(listOf("MUZO-v1.12.apk"), listOf("MUZO-v1.11.apk", "MUZOTV-v1.11.apk")),
+            listOf("arm64-v8a"),
+            "MUZOTV-",
+        )
+        assertEquals("1.11", update?.version)
+        assertEquals("MUZOTV-v1.11.apk", update?.asset?.name)
+    }
+
+    @Test
+    fun `TV version comes from the file name, not the release order`() {
+        val update = AppUpdateChecker.findTvUpdate(
+            releases(listOf("MUZOTV-v1.9.apk"), listOf("MUZOTV-v1.10.1_arm64-v8a.apk")),
+            listOf("arm64-v8a"),
+            "MUZOTV-",
+        )
+        assertEquals("1.10.1", update?.version)
+    }
+
+    @Test
+    fun `TV has nothing to offer when no release has a TV APK`() {
+        assertNull(AppUpdateChecker.findTvUpdate(releases(listOf("MUZO-v1.12.apk")), emptyList(), "MUZOTV-"))
     }
 }

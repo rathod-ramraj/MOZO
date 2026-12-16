@@ -74,6 +74,10 @@ class MUZOApplication : Application(), SingletonImageLoader.Factory, Configurati
         PlayerPlatform.install(AndroidPlayerHost(this))
         com.music.MUZO.ui.screens.SpeedDialSetting.enabled = AppSettings.homeSpeedDial
         com.music.MUZO.ui.AppUi.install(com.music.MUZO.ui.AndroidAppUiHost)
+        // MUZO Connect: the desktop app on the same network finds this
+        // phone while the process is up. Keys are read lazily off disk here;
+        // the server itself starts on IO.
+        com.music.MUZO.connect.LanConnect.init(this)
         // The shared data layer (lyrics, the YouTube Music client) logs to
         // logcat on debug builds only, as the app's own DebugLog always has.
         if (BuildConfig.DEBUG) {
