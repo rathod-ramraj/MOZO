@@ -7,7 +7,7 @@ Usage:
     python3 tools/sync_upstream.py [--base <commit>] [--target <ref>] [--apply-manual]
 
 Defaults:
-    --base   2e7d9d37  (last synced upstream commit: v1.11)
+    --base   7fea3d11  (last synced upstream commit: v1.11.1)
     --target upstream/main
 """
 
@@ -168,7 +168,7 @@ def transform(text: str, filepath: str) -> str:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Sync file-level changes from upstream BitChord.")
-    parser.add_argument("--base", default="2e7d9d37", help="Last synced upstream commit hash (default: 2e7d9d37)")
+    parser.add_argument("--base", default="7fea3d11", help="Last synced upstream commit hash (default: 7fea3d11)")
     parser.add_argument("--target", default="upstream/main", help="Upstream ref to sync to (default: upstream/main)")
     parser.add_argument("--no-fetch", action="store_true", help="Skip 'git fetch upstream'")
     args = parser.parse_args()

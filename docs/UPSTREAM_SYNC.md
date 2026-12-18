@@ -2,7 +2,7 @@
 
 This repository tracks file-level changes from `https://github.com/kushagrasinghx/BitChord` **without** pulling upstream commit history or merging branches, preserving `com.music.MUZO` package declarations, `MOZO` branding, Cloudflare domains (`muzoo.pages.dev`), release workflows, and signing fallbacks.
 
-- **Last Synced Upstream Commit:** `2e7d9d37` (`v1.11` release `824b4334` + `2e7d9d37` test vectors: MUZO Connect, Bit-Perfect Windows WASAPI Exclusive, Offline Downloads & tray popup, Automix Overview, Persian localization, 4:3 cover art, TV updater; `web/` and Web/Desktop workflows retained locally in `MOZO`)
+- **Last Synced Upstream Commit:** `7fea3d11` (`v1.11.1`: InnerTubeX 0.14.0, IPv4 fallback & playback recovery, OkHttp dispatcher fix, `[bg:]` LRC background vocals, source proxy off-main eviction, Kotlin 2.4.21, multi-repo updater support)
 
 ---
 
@@ -30,7 +30,7 @@ python3 tools/sync_upstream.py
 
 What [sync_upstream.py](file:///Users/rathodram/Desktop/Projects/Spotify-v2/tools/sync_upstream.py) does automatically:
 - Runs `git fetch upstream --tags`
-- Diffs from the last synced commit (`2e7d9d37`) to `upstream/main`
+- Diffs from the last synced commit (`7fea3d11`) to `upstream/main`
 - **Adds, updates, and deletes** non-conflicting files directly in the working tree
 - Automatically rewrites `com.music.bitchord` → `com.music.MUZO`, JNI symbols (`Java_com_music_bitchord_` → `Java_com_music_MUZO_`), and `BitChord` / `bitchord` → `MUZO`
 - **Skips protected files** (`README.md`, `Banner.png`, `.github/workflows/release.yml`, `site.config.ts`, `web/app/src/party/invite.ts`, etc.)
