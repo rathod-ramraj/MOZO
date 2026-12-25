@@ -15,6 +15,7 @@ permissions:
 jobs:
   build-prod-release:
     runs-on: ubuntu-latest
+    timeout-minutes: 90
     permissions:
       contents: write
     outputs:
@@ -31,7 +32,14 @@ jobs:
       with:
         java-version: '17'
         distribution: 'temurin'
-        cache: gradle
+
+    - name: Set up Gradle
+      uses: gradle/actions/setup-gradle@v4
+
+    - name: Free Runner Disk Space
+      run: |
+        sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /usr/local/.ghcup || true
+        df -h
 
     - name: Setup Secrets (Keystore & local.properties)
       run: |
@@ -66,7 +74,11 @@ jobs:
         echo "Building MUZO v${VERSION} (versionCode ${VERSION_CODE})"
 
     - name: Build Signed Prod Release APK
-      run: ./gradlew assembleProdRelease -PMUZO_VERSION_NAME="${{ steps.ver.outputs.version }}" -PMUZO_VERSION_CODE="${{ steps.ver.outputs.version_code }}"
+      run: |
+        FLAGS=(--no-daemon --max-workers=2 -Dkotlin.compiler.execution.strategy=in-process -PMUZO_VERSION_NAME="${{ steps.ver.outputs.version }}" -PMUZO_VERSION_CODE="${{ steps.ver.outputs.version_code }}")
+        ./gradlew :app:assembleProdRelease "${FLAGS[@]}"
+        ./gradlew :tv:assembleProdRelease "${FLAGS[@]}"
+        ./gradlew :wearos:assembleProdRelease "${FLAGS[@]}"
 
     - name: Upload APK Artifact
       uses: actions/upload-artifact@v4
