@@ -183,6 +183,7 @@ jobs:
             web/desktop/release/*.deb
             web/desktop/release/*.rpm
           if-no-files-found: error
+          retention-days: 1
 
   publish-release:
     name: Desktop · Attach to Release

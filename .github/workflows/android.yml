@@ -70,27 +70,33 @@ jobs:
 
     - name: Upload APK Artifact
       uses: actions/upload-artifact@v4
+      continue-on-error: true
       with:
         name: MUZO-prod-release-signed
         path: app/build/outputs/apk/prod/release/*.apk
+        retention-days: 1
 
     # Built by the same assembleProdRelease, with the same key. The watch app
     # only pairs with a phone app signed by the same key, so a prod watch APK
     # for these phone builds can only come from here, never a local build.
     - name: Upload Wear OS APK Artifact
       uses: actions/upload-artifact@v4
+      continue-on-error: true
       with:
         name: MUZO-wear-prod-release-signed
         path: wearos/build/outputs/apk/prod/release/*.apk
+        retention-days: 1
 
     # The same assembleProdRelease builds the TV app too, with the same key, so
     # release TV APKs come from this run instead of a local machine.
     - name: Upload Android TV APK Artifact
       uses: actions/upload-artifact@v4
+      continue-on-error: true
       with:
         name: MUZO-tv-prod-release-signed
         path: tv/build/outputs/apk/prod/release/*.apk
         if-no-files-found: error
+        retention-days: 1
 
     - name: Prepare Release Assets
       run: |

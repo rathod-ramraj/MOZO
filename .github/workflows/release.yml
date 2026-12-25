@@ -148,6 +148,7 @@ jobs:
             release-dist/*
             app/build/reports/
           if-no-files-found: ignore
+          retention-days: 3
 
       - name: Publish to GitHub Releases
         uses: softprops/action-gh-release@v2
