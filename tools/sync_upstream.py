@@ -7,7 +7,7 @@ Usage:
     python3 tools/sync_upstream.py [--base <commit>] [--target <ref>] [--apply-manual]
 
 Defaults:
-    --base   7fea3d11  (last synced upstream commit: v1.11.1)
+    --base   7709344e  (last synced upstream commit: v1.12)
     --target upstream/main
 """
 
@@ -96,7 +96,10 @@ def transform_kt(text: str) -> str:
         .replace("com.music.bitchord.", "com.music.MUZO.")
         .replace("com.music.bitchord", "com.music.MUZO")
         .replace("https://github.com/kushagrasinghx/BitChord/releases/latest/download/model_", "__UPSTREAM_MODEL_URL__")
+        .replace("https://github.com/TeamBitChord/BitChord/releases/latest/download/model_", "__UPSTREAM_MODEL_URL__")
         .replace("https://github.com/kushagrasinghx/BitChord", "https://github.com/rathod-ramraj/MOZO")
+        .replace("https://github.com/TeamBitChord/BitChord-PC", "https://github.com/rathod-ramraj/MOZO")
+        .replace("https://github.com/TeamBitChord/BitChord", "https://github.com/rathod-ramraj/MOZO")
         .replace("bitchord-connect/v1", "__UPSTREAM_CONNECT_V1__")
         .replace("_bitchord._tcp", "_muzo._tcp")
         .replace("BitChordIcons", "MUZOIcons")
@@ -110,7 +113,7 @@ def transform_kt(text: str) -> str:
         .replace("BitChord", "MUZO")
         .replace("bitchord", "MUZO")
         .replace("__UPSTREAM_CONNECT_V1__", "bitchord-connect/v1")
-        .replace("__UPSTREAM_MODEL_URL__", "https://github.com/kushagrasinghx/BitChord/releases/latest/download/model_")
+        .replace("__UPSTREAM_MODEL_URL__", "https://github.com/TeamBitChord/BitChord/releases/latest/download/model_")
     )
 
 
@@ -138,6 +141,8 @@ def transform_generic(text: str) -> str:
         text.replace("app://bitchord", "app://muzo")
         .replace("${APP_SCHEME}://bitchord", "${APP_SCHEME}://muzo")
         .replace("https://github.com/kushagrasinghx/BitChord", "https://github.com/rathod-ramraj/MOZO")
+        .replace("https://github.com/TeamBitChord/BitChord-PC", "https://github.com/rathod-ramraj/MOZO")
+        .replace("https://github.com/TeamBitChord/BitChord", "https://github.com/rathod-ramraj/MOZO")
         .replace("bitchord-connect/v1", "__UPSTREAM_CONNECT_V1__")
         .replace("_bitchord._tcp", "_muzo._tcp")
         .replace("bitchord-media", "muzo-media")
@@ -168,7 +173,7 @@ def transform(text: str, filepath: str) -> str:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Sync file-level changes from upstream BitChord.")
-    parser.add_argument("--base", default="7fea3d11", help="Last synced upstream commit hash (default: 7fea3d11)")
+    parser.add_argument("--base", default="7709344e", help="Last synced upstream commit hash (default: 7709344e)")
     parser.add_argument("--target", default="upstream/main", help="Upstream ref to sync to (default: upstream/main)")
     parser.add_argument("--no-fetch", action="store_true", help="Skip 'git fetch upstream'")
     args = parser.parse_args()

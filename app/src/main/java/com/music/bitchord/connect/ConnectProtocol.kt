@@ -6,7 +6,7 @@ import kotlinx.serialization.json.Json
 /**
  * MUZO Connect: the phone and the desktop app on the same network, one
  * playing and the other its remote. The TypeScript half is
- * `web/shared/src/connect/protocol.ts`; the two are kept field for field.
+ * `shared/src/connect/protocol.ts` in TeamMUZO/MUZO-PC; the two are kept field for field.
  *
  * The phone listens (a WebSocket at [PATH] on [DEFAULT_PORT], or the port it
  * advertises as [SERVICE_TYPE]) and the desktop dials, because the phone has
@@ -155,7 +155,11 @@ data class Load(
 @Serializable
 @kotlinx.serialization.SerialName("control")
 data class Control(
-    /** play, pause, seek, next, previous, jump, volume, repeat, shuffle, stop. */
+    /**
+     * play, pause, seek, next, previous, jump, volume, repeat, shuffle, stop;
+     * sync: change nothing, only report State and Queue now (the desktop
+     * republishes after every Control, and ignores an action it doesn't know).
+     */
     val action: String,
     val positionMs: Long? = null,
     /** jump: the track to move to, by id, as the last [Queue] listed it. */

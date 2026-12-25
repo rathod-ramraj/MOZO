@@ -41,8 +41,8 @@ buildscript {
  * No "v" in the name — the in-app updater reads it as a number; the "v" is the
  * release tag's alone.
  */
-extra["MUZOVersionCode"] = (project.findProperty("MUZO_VERSION_CODE") as? String)?.toIntOrNull() ?: 47
-extra["MUZOVersionName"] = (project.findProperty("MUZO_VERSION_NAME") as? String)?.takeIf { it.isNotBlank() } ?: "1.11.1"
+extra["MUZOVersionCode"] = (project.findProperty("MUZO_VERSION_CODE") as? String)?.toIntOrNull() ?: 48
+extra["MUZOVersionName"] = (project.findProperty("MUZO_VERSION_NAME") as? String)?.takeIf { it.isNotBlank() } ?: "1.12.0"
 
 /*
  * Bump this by hand before cutting each sideloaded test build ("beta2",

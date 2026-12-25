@@ -50,7 +50,7 @@ object AutomixModels {
      * disk they keep the plain names.
      */
     private const val RELEASE_URL =
-        "https://github.com/kushagrasinghx/BitChord/releases/latest/download/model_"
+        "https://github.com/TeamBitChord/BitChord/releases/latest/download/model_"
 
     val BEAT = Model(
         BeatTracker.MODEL_ASSET,
@@ -73,14 +73,18 @@ object AutomixModels {
         "2b7ea1b451dc18a4c51d25ffbd4e4b3d4570bd9a1798425ba421f05b29abede5",
     )
     private val AUTOMIX = listOf(BEAT, VOCALS)
-    private val KARAOKE = listOf(STEMS)
-    private val EVERY = AUTOMIX + KARAOKE
+    private val EVERY = AUTOMIX + STEMS
 
-    /** The models this phone has a use for: Karaoke's only once it is on in Settings, and only where it may run. */
+    private val stemsEngine: Boolean
+        get() = com.music.MUZO.playback.karaoke.KaraokeDevice.engine.value ==
+            com.music.MUZO.playback.karaoke.KaraokeDevice.Engine.Stems
+
+    /** What Karaoke runs on here: the stem model, or (vocals only) Automix's vocal model. */
+    private fun karaoke(): List<Model> = listOf(if (stemsEngine) STEMS else VOCALS)
+
+    /** The models this phone has a use for: the stems only once Karaoke is on in Settings, and only where they run. */
     private fun wanted(): List<Model> =
-        if (com.music.MUZO.data.settings.AppSettings.karaokeFeature.value &&
-            com.music.MUZO.playback.karaoke.KaraokeDevice.mayRun
-        ) EVERY else AUTOMIX
+        if (com.music.MUZO.data.settings.AppSettings.karaokeFeature.value && stemsEngine) EVERY else AUTOMIX
 
     /** The wanted models together, for the settings line that says what is being fetched. */
     val totalBytes: Long get() = wanted().sumOf { it.bytes }
@@ -142,24 +146,28 @@ object AutomixModels {
     fun path(model: Model): String {
         val file = fileFor(model) ?: throw FileNotFoundException("AutomixModels.install was never called")
         if (isPresent(model)) return file.absolutePath
-        request(if (model in KARAOKE) KARAOKE else AUTOMIX, force = false)
+        request(if (model == STEMS) listOf(STEMS) else AUTOMIX, force = false)
         throw FileNotFoundException("${model.fileName} has not been downloaded yet")
     }
 
     /** Settings' Download / Retry: fetch whatever is missing now, whether or not Automix is on. */
     fun download() = request(wanted(), force = true)
 
-    /** Karaoke switched on: its model now, whatever a recent failure says. */
-    fun downloadKaraoke() = request(KARAOKE, force = true)
+    /** Whether [model] is on disk, without asking for it as [path] does. */
+    fun isReady(model: Model): Boolean = isPresent(model)
+
+    /** Karaoke switched on: the model it runs on here, now, whatever a recent failure says. */
+    fun downloadKaraoke() = request(karaoke(), force = true)
 
     /**
-     * Karaoke's model only, once this phone has turned out too slow for it: the space
-     * goes back and nothing fetches it again. Left alone while a download is running.
+     * The stem model only, once this phone has turned out too slow for it: the space goes
+     * back and nothing fetches it again (Karaoke goes on with the vocals alone). Left alone
+     * while a download is running.
      */
-    fun deleteKaraoke() {
+    fun deleteStems() {
         synchronized(lock) {
             if (job?.isActive == true) return
-            deleteFiles(KARAOKE)
+            deleteFiles(listOf(STEMS))
             settle()
         }
     }
