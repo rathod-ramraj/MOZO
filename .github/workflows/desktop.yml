@@ -57,7 +57,7 @@ jobs:
             target: --linux
     runs-on: ${{ matrix.os }}
     permissions:
-      contents: read
+      contents: write
     defaults:
       run:
         working-directory: web
@@ -171,7 +171,39 @@ jobs:
           fi
           pnpm exec electron-builder "${args[@]}"
 
-      - uses: actions/upload-artifact@v4
+      - name: Verify Desktop Installers Exist
+        working-directory: web/desktop/release
+        run: |
+          ls -lh
+          shopt -s nullglob
+          files=(*.exe *.msi *.dmg *.zip *.AppImage *.deb *.rpm)
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "ERROR: No desktop installers found for ${{ matrix.name }}!" >&2
+            exit 1
+          fi
+
+      - name: Upload Desktop Installers to GitHub Release
+        if: ${{ inputs.release_tag != '' }}
+        working-directory: web/desktop/release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.release_tag }}
+        run: |
+          shopt -s nullglob
+          files=(*.exe *.msi *.dmg *.zip *.AppImage *.deb *.rpm)
+          for attempt in 1 2 3; do
+            if gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber "${files[@]}"; then
+              exit 0
+            fi
+            echo "Upload attempt $attempt failed, retrying in 10s..." >&2
+            sleep 10
+          done
+          exit 1
+
+      - name: Upload Desktop Artifact (non-release runs)
+        if: ${{ inputs.release_tag == '' }}
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
         with:
           name: MUZO-desktop-${{ matrix.name }}
           path: |
@@ -184,33 +216,3 @@ jobs:
             web/desktop/release/*.rpm
           if-no-files-found: error
           retention-days: 1
-
-  publish-release:
-    name: Desktop · Attach to Release
-    needs: build
-    if: ${{ inputs.release_tag != '' }}
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - name: Download Desktop Artifacts
-        uses: actions/download-artifact@v4
-        with:
-          pattern: MUZO-desktop-*
-          path: desktop-dist
-          merge-multiple: true
-
-      - name: Upload Desktop Installers to GitHub Release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ inputs.release_tag }}
-        run: |
-          cd desktop-dist
-          ls -lh
-          shopt -s nullglob
-          files=(*.exe *.msi *.dmg *.zip *.AppImage *.deb *.rpm)
-          if [ ${#files[@]} -eq 0 ]; then
-            echo "ERROR: No desktop installers found!" >&2
-            exit 1
-          fi
-          gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber "${files[@]}"
